@@ -33,5 +33,13 @@ To use it in a repository:
    ```
 
 3. If OCR skips files that should be reviewed, such as tests or Markdown, include them in `.opencodereview/rule.json`.
+4. If Renovate pins actions there, add this to `packageRules` in its config, after the rule that sets `pinDigests`. Otherwise Renovate pins the workflow to a commit, and changes here no longer arrive on their own.
+
+   ```json
+   {
+     "matchPackageNames": ["sonsu-lee/.github"],
+     "pinDigests": false
+   }
+   ```
 
 A change on `main` applies to every repository at once.
