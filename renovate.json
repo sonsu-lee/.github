@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "No checks run here and a change reaches every repository at once, so a person merges updates.",
+  "extends": ["github>sonsu-lee/.github"],
+  "enabledManagers": ["github-actions", "custom.regex"],
+  "packageRules": [
+    {
+      "matchPackageNames": ["*"],
+      "automerge": false
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Moves ocr_version to the same version as the action, in the same pull request.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/ocr-review\\.yml$/"],
+      "matchStrings": ["ocr_version: (?<currentValue>\\S+)"],
+      "depNameTemplate": "alibaba/open-code-review",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ]
+}
