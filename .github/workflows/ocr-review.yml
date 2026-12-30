@@ -48,7 +48,10 @@ jobs:
           # The default turns thinking off, which Opus 5.6 rejects.
           llm_extra_body: '{}'
           language: Korean
-          background: ${{ github.event.pull_request.title || github.event.issue.title }}
+          background: |
+            ${{ github.event.pull_request.title || github.event.issue.title }}
+
+            ${{ github.event.pull_request.body || github.event.issue.body }}
           # Do not repeat inline comments when a review is requested again.
           incremental: 'true'
           incremental_overlap_mode: inclusive_iou
