@@ -1,0 +1,89 @@
+{
+  // For every repository. Add a setting to a repository only when nothing here fits.
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    // The dashboard, groups of related packages, pinned actions, images, and
+    // development dependencies, a wait of three days for npm, and lockfile
+    // updates on Mondays.
+    "config:best-practices",
+    // The same wait for Cargo.
+    "security:minimumReleaseAgeCrate",
+    ":semanticCommits",
+    // Minor and patch updates, except for 0.x.
+    ":automergeStableNonMajor",
+    ":automergeDigest"
+  ],
+
+  // Renovate may delete any branch that starts with this.
+  "branchPrefix": "chore/renovate-",
+  "branchNameStrict": true,
+  // Without the word "dependency", titles fit the 72 characters of commitlint.
+  "commitMessageTopic": "{{depName}}",
+
+  // The auto-merge of GitHub waits only for required checks, Renovate for all.
+  "platformAutomerge": false,
+  "lockFileMaintenance": {
+    "automerge": true
+  },
+
+  // Passes the wait to pnpm and Cargo for indirect dependencies. The presets
+  // set it to three days. With a longer one, pnpm rejects a lockfile that
+  // already has a younger package.
+  "minimumReleaseAgePackageManagerSync": true,
+
+  "dependencyDashboard": {
+    "osvVulnerabilitySummary": "all"
+  },
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    // The label replaces the suffix [SECURITY], which makes titles too long.
+    "commitMessageSuffix": "",
+    // Security fixes skip the wait, so a person merges them.
+    "automerge": false
+  },
+  "toolSettings": {
+    // Otherwise pnpm holds security fixes back too.
+    "minimumReleaseAgeExcludeSecurityUpdates": true
+  },
+
+  "packageRules": [
+    // :automergeStableNonMajor leaves out 0.x, but not v0.x as in tags of actions.
+    {
+      "matchCurrentVersion": "/^v0\\./",
+      "automerge": false
+    },
+    // Only the SHA changes when a released tag moves to another commit, as in an
+    // attack. The wait does not stop it, because whoever moves the tag can
+    // backdate it.
+    {
+      "matchDepTypes": ["action", "workflow"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": false
+    },
+    // The presets wait only for npm and Cargo. Three days, like pnpm in our
+    // repositories. Renovate recommends 14 before merging automatically, which is
+    // safer but delays every update.
+    {
+      "matchDatasources": ["github-tags"],
+      "matchUpdateTypes": ["major", "minor", "patch", "digest"],
+      "minimumReleaseAge": "3 days"
+    },
+    // Our own workflows follow main, so one change reaches every repository.
+    {
+      "matchPackageNames": ["sonsu-lee/.github"],
+      "pinDigests": false
+    },
+    // Renovate reads no locked version for the runtime, so only bump updates it.
+    {
+      "matchDepTypes": ["devEngines.runtime"],
+      "rangeStrategy": "bump"
+    },
+    // The presets group only oxlint. When the versions differ, the linter can stop
+    // without a result.
+    {
+      "matchPackageNames": ["oxlint", "@oxlint/plugins", "oxlint-tsgolint"],
+      "groupName": "oxlint"
+    }
+  ]
+}

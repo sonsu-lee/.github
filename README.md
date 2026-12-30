@@ -1,6 +1,6 @@
 # .github
 
-Workflows that my repositories share. Checks that depend on the project, such as `ci.yml`, stay in each repository.
+Workflows and settings that my repositories share. Checks that depend on the project, such as `ci.yml`, stay in each repository.
 
 ## OCR review
 
@@ -33,13 +33,28 @@ To use it in a repository:
    ```
 
 3. If OCR skips files that should be reviewed, such as tests or Markdown, include them in `.opencodereview/rule.json`.
-4. If Renovate pins actions there, add this to `packageRules` in its config, after the rule that sets `pinDigests`. Otherwise Renovate pins the workflow to a commit, and changes here no longer arrive on their own.
-
-   ```json
-   {
-     "matchPackageNames": ["sonsu-lee/.github"],
-     "pinDigests": false
-   }
-   ```
+4. If the repository uses Renovate, extend the settings below. They keep Renovate from pinning the workflow to a commit, so changes here still arrive on their own.
 
 A change on `main` applies to every repository at once.
+
+## Renovate settings
+
+[`default.json`](default.json) builds on [`config:best-practices`](https://docs.renovatebot.com/presets-config/#configbest-practices) of [Renovate](https://docs.renovatebot.com/). To use it, extend it in `renovate.json`, and keep only the settings that it does not have. Settings in the repository win over it.
+
+```json
+{
+  "extends": ["github>sonsu-lee/.github"]
+}
+```
+
+Renovate merges updates by itself once all checks pass. A person merges major versions, packages before 1.0, security fixes, and actions whose tag moved to another commit.
+
+A skipped check counts as passed. Where the OCR review is the only check, turn automatic merging off like this, because `automerge` at the top level does not override the rules of `default.json`:
+
+```json
+{
+  "extends": ["github>sonsu-lee/.github"],
+  "lockFileMaintenance": { "automerge": false },
+  "packageRules": [{ "matchPackageNames": ["*"], "automerge": false }]
+}
+```
